@@ -1,32 +1,44 @@
-var builder = WebApplication.CreateBuilder(args);
+﻿using Domain.Entities;
+using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
-// Add services to the container.
+Console.WriteLine("Starting migrations...");
 
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-
-var summaries = new[]
+try
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    var builder = WebApplication.CreateBuilder(args);
 
-app.MapGet("/weatherforecast", () =>
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    Console.WriteLine($"Using connection string: {connectionString}");
+
+    if (string.IsNullOrEmpty(connectionString))
+        throw new Exception("Connection string is missing in configuration");
+
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(connectionString));
+
+    var app = builder.Build();
+
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Console.WriteLine("Applying migrations...");
+        await db.Database.MigrateAsync();
+        Console.WriteLine("Migrations applied successfully");
+
+        if (!db.Currencies.Any())
+        {
+            db.Currencies.Add(Currency.CreateForMigration(1, "USD", 75.5m));
+            await db.SaveChangesAsync();
+            Console.WriteLine("Added test currency: USD");
+        }
+    }
+
+    Console.WriteLine("Migrations completed. Exiting...");
+    return;
+}
+catch (Exception ex)
 {
-    var forecast = Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-});
-
-app.Run();
-
-internal record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    Console.WriteLine($"Migration failed: {ex.Message}");
+    throw;
 }

@@ -1,19 +1,30 @@
-﻿using CurrencyExchange.Infrastructure.Data;
+﻿using Application.Services;
+using Infrastructure.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using System;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Добавьте другие сервисы...
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey("your-secret-key-here"u8.ToArray()),
+            ValidateIssuer = false,
+            ValidateAudience = false
+        };
+    });
 
+builder.Services.AddControllers();
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
-app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
-
 app.Run();

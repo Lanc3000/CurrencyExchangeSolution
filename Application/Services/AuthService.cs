@@ -38,10 +38,10 @@ namespace Application.Services
             if (existingUser != null)
                 throw new ArgumentException("User already exists");
 
-            var user = new User(
-                request.Name,
-                _passwordHasher.HashPassword(null, request.Password) // Хэшируем пароль
-            );
+            var tempUser = new User(request.Name, "temporary-password");
+            var hashedPassword = _passwordHasher.HashPassword(tempUser, request.Password);
+
+            var user = new User(request.Name, hashedPassword, request.Role);
 
             await _userRepository.AddAsync(user);
             return new UserResponse(user.Id, user.Name, user.Role, DateTime.UtcNow);

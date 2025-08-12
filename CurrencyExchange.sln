@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Application", "Application\Application.csproj", "{8679CFB8-B678-4450-9792-48C73E0A345C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastructurt\Infrastructure.csproj", "{9CD34620-621D-4117-B724-FCBCFBBC8390}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastructure\Infrastructure.csproj", "{9CD34620-621D-4117-B724-FCBCFBBC8390}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MigrationsService", "MigrationsService\MigrationsService.csproj", "{CC1FCED9-1F9C-400F-BA11-E9E1A8AA54A1}"
 EndProject

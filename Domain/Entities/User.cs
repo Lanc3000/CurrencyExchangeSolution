@@ -5,17 +5,16 @@ namespace Domain.Entities
     public class User
     {
         public int Id { get; private set; }
-        public string Name { get; private set; }
+        public string Name { get; private set; } = null!;
         public UserRole Role { get; private set; }
-        public string PasswordHash { get; private set; }
+        public string PasswordHash { get; private set; } = null!;
         public ICollection<Currency> FavoriteCurrencies { get; private set; } = new List<Currency>();
 
-        private User() { }
-
-        public User(string name, string passwordHash)
+        public User(string name, string passwordHash, UserRole role = UserRole.User)
         {
             Name = name ?? throw new ArgumentNullException(nameof(name));
             PasswordHash = passwordHash ?? throw new ArgumentNullException(nameof(passwordHash));
+            Role = role;
         }
 
         public void AddFavoriteCurrency(Currency currency)
